@@ -2,9 +2,9 @@ import { homedir } from 'os';
 import { join } from 'path';
 
 export const config = {
-  ember: process.env.CLAW_EMBER_BIN ?? 'ember',
-  recall: process.env.CLAW_RECALL_BIN ?? 'recall',
-  agentcron: process.env.CLAW_AGENTCRON_BIN ?? 'agentcron',
-  notesDir: process.env.CLAW_NOTES_DIR ?? join(homedir(), 'notes', 'research'),
-  defaultDigestJob: process.env.CLAW_DIGEST_JOB ?? 'daily-github-digest',
+  ember: process.env.GLOW_EMBER_BIN ?? 'ember',
+  recall: process.env.GLOW_RECALL_BIN ?? 'recall',
+  agentcron: process.env.GLOW_AGENTCRON_BIN ?? 'agentcron',
+  notesDir: process.env.GLOW_NOTES_DIR ?? join(homedir(), 'notes', 'research'),
+  defaultDigestJob: process.env.GLOW_DIGEST_JOB ?? 'daily-github-digest',
 };

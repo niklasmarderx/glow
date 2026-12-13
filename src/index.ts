@@ -9,9 +9,9 @@ import { memory } from './commands/memory.js';
 const program = new Command();
 
 program
-  .name('claw')
+  .name('glow')
   .description(
-    chalk.cyan('claw') + ' — command-line hub for your local AI ecosystem\n' +
+    chalk.cyan('glow') + ' — command-line hub for your local AI ecosystem\n' +
     '  powered by ember · toolbelt · recall · agentcron'
   )
   .version('0.1.0');

@@ -1,10 +1,10 @@
 {
-  "name": "claw",
+  "name": "glow",
   "version": "0.1.0",
   "description": "Command-line hub for your local AI ecosystem (ember + toolbelt + recall + agentcron)",
   "type": "module",
   "bin": {
-    "claw": "./dist/index.js"
+    "glow": "./dist/index.js"
   },
   "scripts": {
     "dev": "tsx src/index.ts",
