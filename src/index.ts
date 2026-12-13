@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+import { Command } from 'commander';
+import chalk from 'chalk';
+import { research } from './commands/research.js';
+import { ask } from './commands/ask.js';
+import { digest } from './commands/digest.js';
+import { memory } from './commands/memory.js';
+
+const program = new Command();
+
+program
+  .name('claw')
+  .description(
+    chalk.cyan('claw') + ' — command-line hub for your local AI ecosystem\n' +
+    '  powered by ember · toolbelt · recall · agentcron'
+  )
+  .version('0.1.0');
+
+program
+  .command('research <topic>')
+  .description('Deep research on a topic using web search, saves a markdown note')
+  .option('-s, --save', 'save result as a markdown note in your notes dir', true)
+  .option('-m, --memory', 'save a summary to recall long-term memory', false)
+  .option('--no-save', 'do not save a note')
+  .action(async (topic: string, opts: { save: boolean; memory: boolean }) => {
+    await research(topic, opts);
+  });
+
+program
+  .command('ask <question>')
+  .description('Quick question answered by ember (streamed output)')
+  .action(async (question: string) => {
+    await ask(question);
+  });
+
+program
+  .command('digest [job]')
+  .description('Trigger an agentcron digest job (default: daily-github-digest)')
+  .action(async (job?: string) => {
+    await digest(job);
+  });
+
+program
+  .command('memory <query>')
+  .alias('recall')
+  .description('Search your recall long-term memory')
+  .action(async (query: string) => {
+    await memory(query);
+  });
+
+program.parse();
