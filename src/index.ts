@@ -7,6 +7,7 @@ import { digest } from './commands/digest.js';
 import { memory } from './commands/memory.js';
 import { notes } from './commands/notes.js';
 import { review } from './commands/review.js';
+import { mindCmd } from './commands/mind.js';
 
 const program = new Command();
 
@@ -112,6 +113,35 @@ program
       console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err);
       process.exit(1);
     }
+  });
+
+const mindProg = program
+  .command('mind')
+  .description('Semantic memory via mind (search · index · serve · status)');
+
+mindProg.command('search <query>').description('Semantic search over indexed notes')
+  .option('-n, --limit <n>', 'max results', '5')
+  .action(async (query: string, opts: { limit: string }) => {
+    try { await mindCmd('search', [query, '--limit', opts.limit]); }
+    catch (err) { console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err); process.exit(1); }
+  });
+
+mindProg.command('index').description('Index all notes with Ollama embeddings')
+  .action(async () => {
+    try { await mindCmd('index'); }
+    catch (err) { console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err); process.exit(1); }
+  });
+
+mindProg.command('serve').description('Start mind REST API + MCP server')
+  .action(async () => {
+    try { await mindCmd('serve'); }
+    catch (err) { console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err); process.exit(1); }
+  });
+
+mindProg.command('status').description('Show index statistics')
+  .action(async () => {
+    try { await mindCmd('status'); }
+    catch (err) { console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err); process.exit(1); }
   });
 
 program.parse();
