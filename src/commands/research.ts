@@ -1,14 +1,31 @@
 import chalk from 'chalk';
 import ora from 'ora';
+import { execSync } from 'node:child_process';
 import { runEmber } from '../lib/ember.js';
 import { saveResearchNote } from '../lib/notes.js';
 import { recallAdd } from '../lib/recall.js';
 import { renderMarkdown } from '../lib/render.js';
 
+function getMindContext(topic: string): string {
+  try {
+    const out = execSync(`mind search ${JSON.stringify(topic)} --limit 3 2>/dev/null`, {
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    const lines = out.trim().split('\n').filter(l => l.trim());
+    if (!lines.length) return '';
+    return `\n\n## Context from your existing notes\n${lines.join('\n')}\n`;
+  } catch {
+    return '';
+  }
+}
+
 export async function research(topic: string, opts: { save: boolean; memory: boolean; model?: string }) {
   const spinner = ora(`Researching: ${chalk.cyan(topic)}`).start();
 
-  const prompt = `Research the following topic using web search to find current, accurate information. Reply ONLY with the structured report below — no preamble, no "I will now..." text.
+  const mindContext = getMindContext(topic);
+
+  const prompt = `Research the following topic using web search to find current, accurate information. Reply ONLY with the structured report below — no preamble, no "I will now..." text.${mindContext}
 
 Topic: ${topic}
 
