@@ -5,7 +5,7 @@ import { runEmber } from '../lib/ember.js';
 import { renderMarkdown } from '../lib/render.js';
 
 function gh(...args: string[]): string {
-  return execSync(`gh ${args.join(' ')}`, { encoding: 'utf8' }).trim();
+  return execSync(`gh ${args.join(' ')}`, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
 }
 
 export async function review(target: string, opts: { post: boolean; model?: string }) {
