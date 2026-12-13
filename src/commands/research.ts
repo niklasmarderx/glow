@@ -4,14 +4,13 @@ import { runEmber } from '../lib/ember.js';
 import { saveResearchNote } from '../lib/notes.js';
 import { recallAdd } from '../lib/recall.js';
 
-export async function research(topic: string, opts: { save: boolean; memory: boolean }) {
+export async function research(topic: string, opts: { save: boolean; memory: boolean; model?: string }) {
   const spinner = ora(`Researching: ${chalk.cyan(topic)}`).start();
 
-  const prompt = `You are a thorough research assistant. Research the following topic using web search to find current, accurate information.
+  const prompt = `Research the following topic using web search to find current, accurate information. Reply ONLY with the structured report below — no preamble, no "I will now..." text.
 
 Topic: ${topic}
 
-Structure your response exactly like this:
 ## Summary
 (2-3 sentence overview)
 
@@ -19,32 +18,34 @@ Structure your response exactly like this:
 (bullet points with the most important facts)
 
 ## Details
-(deeper explanation of the topic)
+(deeper explanation)
 
 ## Sources
-(list URLs you consulted)
-
-Be concise, factual, and cite sources.`;
+(list URLs you consulted)`;
 
   let result: string;
   try {
-    result = await runEmber(prompt);
-    spinner.succeed(`Research complete`);
+    result = await runEmber(prompt, opts.model);
+    spinner.succeed('Research complete');
   } catch (err) {
     spinner.fail('Research failed');
     throw err;
   }
 
-  console.log('\n' + result + '\n');
+  // Strip any preamble before the first ## heading
+  const firstHeading = result.indexOf('\n##');
+  const cleaned = firstHeading > 0 ? result.slice(firstHeading + 1) : result;
+
+  console.log('\n' + cleaned + '\n');
 
   if (opts.save) {
     const spinner2 = ora('Saving note…').start();
-    const path = await saveResearchNote(topic, result);
+    const path = await saveResearchNote(topic, cleaned);
     spinner2.succeed(`Saved → ${chalk.green(path)}`);
   }
 
   if (opts.memory) {
-    const summary = result.split('\n').slice(0, 6).join(' ').replace(/#+/g, '').trim();
+    const summary = cleaned.split('\n').slice(0, 6).join(' ').replace(/#+/g, '').trim();
     const spinner3 = ora('Saving to recall…').start();
     try {
       await recallAdd(`Research on "${topic}": ${summary}`, ['research', ...topic.split(' ')]);

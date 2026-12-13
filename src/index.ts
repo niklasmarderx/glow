@@ -22,15 +22,27 @@ program
   .option('-s, --save', 'save result as a markdown note in your notes dir', true)
   .option('-m, --memory', 'save a summary to recall long-term memory', false)
   .option('--no-save', 'do not save a note')
-  .action(async (topic: string, opts: { save: boolean; memory: boolean }) => {
-    await research(topic, opts);
+  .option('--model <model>', 'ember model to use (e.g. ollama, gpt-4o)')
+  .action(async (topic: string, opts: { save: boolean; memory: boolean; model?: string }) => {
+    try {
+      await research(topic, opts);
+    } catch (err) {
+      console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err);
+      process.exit(1);
+    }
   });
 
 program
   .command('ask <question>')
   .description('Quick question answered by ember (streamed output)')
-  .action(async (question: string) => {
-    await ask(question);
+  .option('--model <model>', 'ember model to use (e.g. ollama, gpt-4o)')
+  .action(async (question: string, opts: { model?: string }) => {
+    try {
+      await ask(question, opts.model);
+    } catch (err) {
+      console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err);
+      process.exit(1);
+    }
   });
 
 program
