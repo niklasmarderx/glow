@@ -3,6 +3,7 @@ import ora from 'ora';
 import { runEmber } from '../lib/ember.js';
 import { saveResearchNote } from '../lib/notes.js';
 import { recallAdd } from '../lib/recall.js';
+import { renderMarkdown } from '../lib/render.js';
 
 export async function research(topic: string, opts: { save: boolean; memory: boolean; model?: string }) {
   const spinner = ora(`Researching: ${chalk.cyan(topic)}`).start();
@@ -36,7 +37,14 @@ Topic: ${topic}
   const firstHeading = result.indexOf('\n##');
   const cleaned = firstHeading > 0 ? result.slice(firstHeading + 1) : result;
 
-  console.log('\n' + cleaned + '\n');
+  // Print a styled header
+  const width = process.stdout.columns ?? 80;
+  const bar = '─'.repeat(width);
+  console.log('\n' + chalk.dim(bar));
+  console.log(chalk.bold.cyan('  Research: ') + chalk.bold.white(topic));
+  console.log(chalk.dim(bar));
+  console.log(renderMarkdown(cleaned));
+  console.log(chalk.dim(bar) + '\n');
 
   if (opts.save) {
     const spinner2 = ora('Saving note…').start();
