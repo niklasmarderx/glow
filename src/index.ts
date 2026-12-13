@@ -5,6 +5,7 @@ import { research } from './commands/research.js';
 import { ask } from './commands/ask.js';
 import { digest } from './commands/digest.js';
 import { memory } from './commands/memory.js';
+import { notes } from './commands/notes.js';
 
 const program = new Command();
 
@@ -12,7 +13,7 @@ program
   .name('glow')
   .description(
     chalk.cyan('glow') + ' — command-line hub for your local AI ecosystem\n' +
-    '  powered by ember · toolbelt · recall · agentcron'
+    '  powered by ember · notemind · toolbelt · recall · agentcron'
   )
   .version('0.1.0');
 
@@ -49,7 +50,12 @@ program
   .command('digest [job]')
   .description('Trigger an agentcron digest job (default: daily-github-digest)')
   .action(async (job?: string) => {
-    await digest(job);
+    try {
+      await digest(job);
+    } catch (err) {
+      console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err);
+      process.exit(1);
+    }
   });
 
 program
@@ -57,7 +63,41 @@ program
   .alias('recall')
   .description('Search your recall long-term memory')
   .action(async (query: string) => {
-    await memory(query);
+    try {
+      await memory(query);
+    } catch (err) {
+      console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err);
+      process.exit(1);
+    }
+  });
+
+const notesCmd = program
+  .command('notes')
+  .description('Manage research notes via notemind (digest · tag · watch)');
+
+notesCmd
+  .command('digest')
+  .description('Summarise and cross-link all notes, generate a daily digest')
+  .action(async () => {
+    try { await notes('digest'); }
+    catch (err) { console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err); process.exit(1); }
+  });
+
+notesCmd
+  .command('tag <file>')
+  .description('Extract keywords and tags from a single note')
+  .action(async (file: string) => {
+    try { await notes('tag', file); }
+    catch (err) { console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err); process.exit(1); }
+  });
+
+notesCmd
+  .command('watch')
+  .description('Watch notes folder and auto-process new files')
+  .action(async () => {
+    try { await notes('watch'); }
+    catch (err) { console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err); process.exit(1); }
   });
 
 program.parse();
+
