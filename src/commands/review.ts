@@ -18,9 +18,15 @@ export async function review(target: string, opts: { post: boolean; model?: stri
   if (withRepo) {
     [, owner, repo, prNumber] = withRepo;
   } else if (numberOnly) {
-    const remote = gh('repo', 'view', '--json', 'owner,name', '--jq', '"\(.owner.login)/\(.name)"');
-    [owner, repo] = remote.split('/');
-    prNumber = target;
+    try {
+      const remote = gh('repo', 'view', '--json', 'owner,name', '--jq', '"\(.owner.login)/\(.name)"');
+      [owner, repo] = remote.split('/');
+      prNumber = target;
+    } catch {
+      throw new Error(
+        `Could not detect current repo. Run from inside a git repo, or use the full format:\n  glow review owner/repo#${target}`
+      );
+    }
   } else {
     throw new Error('Usage: glow review <pr-number> or glow review <owner/repo#pr-number>');
   }
