@@ -6,6 +6,7 @@ import { ask } from './commands/ask.js';
 import { digest } from './commands/digest.js';
 import { memory } from './commands/memory.js';
 import { notes } from './commands/notes.js';
+import { review } from './commands/review.js';
 
 const program = new Command();
 
@@ -97,6 +98,20 @@ notesCmd
   .action(async () => {
     try { await notes('watch'); }
     catch (err) { console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err); process.exit(1); }
+  });
+
+program
+  .command('review <target>')
+  .description('Review a PR via ember (e.g. "42" or "owner/repo#42")')
+  .option('-p, --post', 'post the review as a GitHub comment', false)
+  .option('--model <model>', 'ember model to use')
+  .action(async (target: string, opts: { post: boolean; model?: string }) => {
+    try {
+      await review(target, opts);
+    } catch (err) {
+      console.error(chalk.red('\nError:'), err instanceof Error ? err.message : err);
+      process.exit(1);
+    }
   });
 
 program.parse();
